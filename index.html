@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Dice score sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#6d0a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Five Dice">
+<style>
+@font-face{font-family:"Titan One";src:url(titan.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+html{background:var(--deep)}
+:root{color-scheme:light;--felt:#a3142f;--deep:#6d0a1f;--ink:#2b0a12;--gold:#ffd23f;--rose:#fbe4e7;--mute:#7a4a54}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--deep);color:#fff;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Titan One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--felt);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header,main{max-width:900px;margin:auto;padding-inline:10px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-block:12px 8px}
+h1{font-size:26px;flex:1 0 auto;padding-right:10px}
+header button{padding:0 13px;border-radius:12px;font-weight:700;background:var(--felt)}
+header button:disabled{opacity:.45}
+header :focus-visible{outline-color:var(--gold)}
+.scroll{overflow-x:auto;background:#fff;color:var(--ink);border-radius:14px;margin-bottom:24px}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+.lab{width:142px}
+th,td{padding:0;border-bottom:1px solid #ecd3d8;border-left:1px solid #ecd3d8;height:44px;text-align:center}
+tbody th,thead th:first-child{text-align:left;padding:2px 8px;font-weight:700;font-size:15px;line-height:1.15;position:sticky;left:0;background:#fff;border-left:0;z-index:1}
+tbody th small{font-size:13px;font-weight:400;color:var(--mute);margin-left:4px;white-space:nowrap}
+thead button{width:100%;height:50px;padding:0 4px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--rose)}
+thead .on button{background:var(--gold)}
+td button{width:100%;height:44px;font-weight:900;font-size:19px;display:block;font-variant-numeric:tabular-nums}
+td.on button:not(.v){background:#fff6d3}
+td button:hover:enabled{background:var(--rose)}
+td .z{color:var(--mute);font-weight:400}
+.calc td,.calc th{background:var(--rose);font-size:15px}
+.calc td{font-weight:700}
+.calc .got{font-size:19px;font-weight:900;color:var(--felt)}
+.tot td,.tot th{background:var(--felt);color:#fff;font-size:22px;font-weight:900;height:54px;border-color:#c2465c}
+.tot th{font-size:18px}
+.tot .lead{background:var(--gold);color:var(--ink)}
+</style>
+<header><h1>Score sheet</h1><button id="undo">Undo</button><button id="add">Add player</button><button id="new">New game</button><button id="adb">Ad</button></header>
+<main><div class="scroll"><table id="t"></table></div></main>
+
+<style>
+dialog{border:0;border-radius:20px;padding:20px;width:min(94vw,400px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#2b0a12b3}
+dialog h2{font-size:24px;margin-bottom:14px}
+#opts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#opts.few{grid-template-columns:repeat(3,minmax(0,1fr))}
+#opts button{height:48px;border-radius:10px;background:var(--rose);font-weight:900;font-size:18px}
+#opts.few button{height:60px;font-size:22px}
+#opts .sel{background:var(--gold)}
+.a{display:flex;gap:8px;margin-top:14px}
+.a button{flex:1;border-radius:12px;font-weight:700;border:2px solid #dcb7bf}
+.a .go{background:var(--felt);border-color:var(--felt);color:#fff}
+#adt{width:100%;height:96px;resize:vertical;border:2px solid #dcb7bf;border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+#ad label{display:block;font-weight:700;margin:10px 0 4px}
+#adf{width:100%;font-size:16px}
+#prev,#show img{display:block;max-width:100%;max-height:55vh;margin:10px auto 0;border-radius:10px}
+#prev{max-height:120px}
+#joke{background:#ff7a1a;color:#2b0a12;border-radius:14px;margin-top:10px;padding:18px 16px 0;text-align:center;overflow:hidden}
+#joke h2{font-size:29px;margin:0 0 8px;overflow-wrap:break-word}
+#joke p{font-size:16px;font-weight:700;margin:0 auto;max-width:30ch}
+#joke svg{display:block;width:min(100%,230px);margin:8px auto 0}
+#joke footer{background:#2b0a12;color:#fff;margin:0 -16px;padding:10px 12px;font-weight:900}
+#show small{color:var(--mute);font-size:14px}
+#show p{font-size:22px;font-weight:900;line-height:1.25;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
+#name{width:100%;height:48px;border:2px solid #dcb7bf;border-radius:10px;padding:0 12px;font-size:17px;background:#fff}
+</style>
+<dialog id="pick" aria-labelledby="pt"><h2 id="pt"></h2><div id="opts"></div><div class="a"><button id="clear">Clear box</button><button id="close">Cancel</button></div></dialog>
+<dialog id="who" aria-labelledby="wt"><form id="wf"><h2 id="wt">Player name</h2><input id="name" maxlength="14" autocomplete="off" aria-labelledby="wt"><div class="a"><button type="button" id="del">Remove</button><button type="button" id="wc">Cancel</button><button class="go">Save</button></div></form></dialog>
+
+<dialog id="ad" aria-labelledby="at"><form id="af"><h2 id="at">Ad every third score</h2><p style="margin:0">Joke ads run by default. Add text or a picture to show your own.</p><label for="adt">Text</label><textarea id="adt" maxlength="300"></textarea><label for="adf">Picture</label><input type="file" id="adf" accept="image/*"><img id="prev" alt="Chosen picture" hidden><div class="a"><button type="button" id="adx">Turn off</button><button type="button" id="adc">Cancel</button><button class="go">Save</button></div></form></dialog>
+<dialog id="show" aria-label="Ad"><small id="sl"></small><div id="joke"><h2 id="jh"></h2><p id="jp"></p><svg viewBox="0 0 230 150" role="img" aria-label="A smug die in a suit and rosette, waving">
+<path d="M48 150q4-38 40-42h54q36 4 40 42z" fill="#2b0a12"/><path d="M97 106l18 34 18-34z" fill="#fff"/><path d="M110 112h10l5 28-10 10-10-10z" fill="#a3142f"/>
+<path d="M176 136q26-22 22-62" fill="none" stroke="#2b0a12" stroke-width="17" stroke-linecap="round"/><circle cx="198" cy="62" r="13" fill="#fffdf6"/><path d="M190 54l-5-14M198 50v-16M206 54l6-13" stroke="#fffdf6" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(-5 115 62)"><rect x="68" y="14" width="94" height="94" rx="17" fill="#fffdf6"/><path d="M148 16q14 2 14 15v60q0 17-17 17H85q-12 0-16-11h62q17 0 17-17z" fill="#e3d3b6"/><circle cx="92" cy="48" r="9" fill="#2b0a12"/><circle cx="134" cy="48" r="9" fill="#2b0a12"/><circle cx="95" cy="45" r="3" fill="#fff"/><circle cx="137" cy="45" r="3" fill="#fff"/><path d="M80 33l20-3M126 28l18 6M93 76q22 18 43-5" fill="none" stroke="#2b0a12" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M66 128l-7 20 9-4 6 6 2-20z" fill="#ffd23f"/><circle cx="70" cy="122" r="12" fill="#ffd23f"/><circle cx="70" cy="122" r="6" fill="#a3142f"/></svg><footer>The Loaded Dice Party</footer></div><img id="si" alt="Ad picture"><p id="sp"></p><div class="a"><button class="go" id="sc">Close</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='five-dice-sheet-v1',MAX=8;
+const ROWS=[['Ones'],['Twos'],['Threes'],['Fours'],['Fives'],['Sixes'],['Three of a kind'],['Four of a kind'],['Full house',25],['Small straight',30],['Large straight',40],['Five of a kind',50],['Chance'],['Extra fives','+100']];
+const X=13,sums=[0,...Array.from({length:26},(_,i)=>i+5)];
+const options=k=>k<6?[0,1,2,3,4,5].map(n=>n*(k+1)):k===X?[0,100,200,300,400,500]:ROWS[k][1]?[0,ROWS[k][1]]:k===12?sums.slice(1):sums;
+const sum=a=>a.reduce((x,y)=>x+(y||0),0);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const up=p=>sum(p.c.slice(0,6)),total=p=>sum(p.c)+(up(p)>62?35:0);
+const filled=p=>p.c.slice(0,13).filter(v=>v!==null).length;
+const blank=()=>Array(14).fill(null);
+let s,at=null,who=null;
+
+function draw(){
+  const P=s.p,n=P.map(filled),min=Math.min(...n),turn=min<13?n.indexOf(min):-1;
+  const hi=Math.max(...P.map(total)),on=i=>i===turn&&P.length>1?'on':'';
+  const line=k=>`<tr><th scope="row">${ROWS[k][0]}${ROWS[k][1]?`<small>${ROWS[k][1]}</small>`:''}</th>${P.map((p,i)=>{
+    const v=p.c[k],off=k===X&&p.c[11]!==50;
+    return `<td class="${k===X?'':on(i)}"><button data-i="${i}" data-k="${k}" class="${v===null?'':'v'} ${v===0?'z':''}" ${off?'disabled':''} aria-label="${esc(p.n)}, ${ROWS[k][0]}: ${v===null?'empty':v}">${v===null?'':v}</button></td>`}).join('')}</tr>`;
+  $('t').style.minWidth=142+P.length*62+'px';
+  $('t').innerHTML=`<colgroup><col class="lab">${P.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${P.map((p,i)=>`<th scope="col" class="${on(i)}"><button data-w="${i}" aria-label="Edit ${esc(p.n)}">${esc(p.n)}</button></th>`).join('')}</tr></thead><tbody>`
+    +[0,1,2,3,4,5].map(line).join('')
+    +`<tr class="calc"><th scope="row">Bonus<small>35 at 63</small></th>${P.map(p=>up(p)>62?'<td class="got">35</td>':`<td>${up(p)}/63</td>`).join('')}</tr>`
+    +[6,7,8,9,10,11,12,X].map(line).join('')
+    +`<tr class="tot"><th scope="row">Total</th>${P.map(p=>`<td class="${hi&&P.length>1&&total(p)===hi?'lead':''}">${total(p)}</td>`).join('')}</tr></tbody>`;
+  $('undo').disabled=!s.u.length;$('add').disabled=P.length>=MAX;
+}
+function change(f){
+  s.u.push(JSON.stringify(s.p));s.u=s.u.slice(-30);f();
+  s.p.forEach(p=>{if(p.c[11]!==50)p.c[X]=null});keep();
+}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}draw()}
+
+function openPick(i,k){
+  at=[i,k];const v=s.p[i].c[k],o=options(k);
+  $('pt').textContent=`${s.p[i].n}: ${ROWS[k][0].toLowerCase()}`;
+  $('opts').className=o.length<7?'few':'';
+  $('opts').innerHTML=o.map(x=>`<button data-v="${x}" class="${x===v?'sel':''}">${x}</button>`).join('');
+  $('clear').hidden=v===null;$('pick').showModal();
+}
+const put=v=>{const[i,k]=at;$('pick').close();if(s.p[i].c[k]===v)return;
+  const first=k<X&&v!==null&&s.p[i].c[k]===null;
+  if(first)s.k=(s.k||0)+1;
+  change(()=>{s.p[i].c[k]=v});
+  if(first&&s.k%3===0)showAd()};
+
+/* the ad: text and picture supplied by the user, kept in this browser */
+const AKEY='five-dice-ad-v1';let ad=null,pic='';
+try{ad=JSON.parse(localStorage.getItem(AKEY))}catch{}
+const JOKES=[
+  ['Sixes for everyone!','Fully costed. The maths was done by rolling.'],
+  ['Who rolled this mess?','Not us. We were in the kitchen getting crisps.'],
+  ['Read my pips: no more ones','Ones will be renamed "starter sixes" on our first day in office.'],
+  ['We stand for stability','Except on this table. This table wobbles.'],
+  ['It fell off the table. It counts.','The tough decisions other parties are afraid to make.'],
+  ['A full house in every home','Three of one thing and two of another. Details after the election.'],
+  ['Zero is just a score with potential','Vote for optimism. Cross out your large straight with pride.'],
+  ['We promise a fourth roll','We also promised it last time. That shows consistency.'],
+  ['Strong on chance','Our entire manifesto fits in one box, and it is that one.'],
+  ['Your recount is our recount','We have added up your column again and it is still bad.']];
+let jn=Math.random()*JOKES.length|0;
+function showAd(){if(ad?.off)return;
+  $('joke').hidden=!!ad;$('sl').textContent=ad?'Ad':'Joke ad for an invented party';
+  if(!ad){const j=JOKES[jn++%JOKES.length];$('jh').textContent=j[0];$('jp').textContent=j[1];$('sp').hidden=$('si').hidden=true;$('show').showModal();return}
+  $('sp').textContent=ad.t;$('sp').hidden=!ad.t;$('si').hidden=!ad.i;if(ad.i)$('si').src=ad.i;$('show').showModal()}
+function setPic(u){pic=u;$('prev').hidden=!u;if(u)$('prev').src=u}
+function openAd(t,i){$('adt').value=t??ad?.t??'';$('adf').value='';setPic(i??ad?.i??'');$('adx').textContent=ad?'Use joke ads':'Turn off';$('ad').showModal()}
+function saveAd(a){ad=a;try{a?localStorage.setItem(AKEY,JSON.stringify(a)):localStorage.removeItem(AKEY)}catch{}$('ad').close()}
+$('adb').onclick=()=>openAd();
+$('adc').onclick=()=>$('ad').close();
+$('adx').onclick=()=>saveAd(ad?null:{off:1});
+$('sc').onclick=()=>$('show').close();
+$('af').onsubmit=e=>{e.preventDefault();const t=$('adt').value.trim();saveAd(t||pic?{t,i:pic}:ad?.off?ad:null)};
+$('adf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const m=new Image(),u=URL.createObjectURL(f);m.src=u;
+  try{await m.decode()}catch{$('adf').value='';URL.revokeObjectURL(u);return}
+  const q=Math.min(1,1000/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,m.naturalWidth*q);c.height=Math.max(1,m.naturalHeight*q);const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+  setPic(c.toDataURL('image/jpeg',.82));URL.revokeObjectURL(u)};
+function openWho(i,text){
+  who=i;$('wt').textContent=i<0?'Add player':'Player name';
+  $('name').value=text??(i<0?'':s.p[i].n);$('name').placeholder=`Player ${i<0?s.p.length+1:i+1}`;
+  $('del').hidden=i<0||s.p.length<2;$('who').showModal();$('name').select();
+}
+$('t').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.w?openWho(+b.dataset.w):openPick(+b.dataset.i,+b.dataset.k)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)put(+b.dataset.v)};
+$('clear').onclick=()=>put(null);
+$('close').onclick=()=>$('pick').close();
+$('pick').onclick=e=>{if(e.target===$('pick'))$('pick').close()};
+$('wc').onclick=()=>$('who').close();
+$('wf').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim()||$('name').placeholder;$('who').close();
+  change(()=>{if(who<0)s.p.push({n,c:blank()});else s.p[who].n=n})};
+$('del').onclick=()=>{$('who').close();change(()=>s.p.splice(who,1))};
+$('add').onclick=()=>openWho(-1);
+$('new').onclick=()=>{if(s.p.some(p=>p.c.some(v=>v!==null)))change(()=>s.p.forEach(p=>{p.c=blank()}))};
+$('undo').onclick=()=>{if(s.u.length){s.p=JSON.parse(s.u.pop());keep()}};
+
+function start(d){
+  let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  s=d?.s?.u?d.s:old||{p:[1,2].map(n=>({n:'Player '+n,c:blank()})),u:[]};
+  if(d?.ad)ad=d.ad;draw();if(d?.w)openWho(d.w[0],d.w[1]);if(d?.a)openAd(d.a[0],d.a[1]);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({s,w:$('who').open?[who,$('name').value]:null,ad,a:$('ad').open?[$('adt').value,pic]:null}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
